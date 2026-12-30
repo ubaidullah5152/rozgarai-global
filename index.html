@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RozgarAI ✨</title><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Space Grotesk',sans-serif;color:#fff;min-height:100vh;background:radial-gradient(at 10% 0,#5b21b6,transparent 50%),radial-gradient(at 90% 20%,#be185d,transparent 45%),#0d0b1a}
+main{max-width:820px;margin:auto;padding:18px}h1{font-size:clamp(2.2rem,8vw,4rem);margin:8px 0;background:linear-gradient(90deg,#c6ff3d,#3df5ff,#ff5fd2);-webkit-background-clip:text;color:transparent}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}button{font:inherit;font-weight:700;border:2px solid #000;border-radius:99px;padding:9px 16px;background:#c6ff3d;color:#000;box-shadow:3px 3px 0 #000;cursor:pointer}button:active{transform:translate(3px,3px);box-shadow:none}nav button{background:#fff}nav button.on{background:#ff5fd2}
+.card{background:#ffffff14;border:2px solid #ffffff33;border-radius:22px;padding:16px;margin-bottom:12px;backdrop-filter:blur(12px)}
+input,textarea{font:inherit;width:100%;padding:11px 14px;margin:5px 0;border-radius:14px;border:2px solid #ffffff44;background:#0008;color:#fff}
+section{display:none}section.on{display:block}#log{height:46vh;overflow:auto}.msg{white-space:pre-wrap;padding:10px 14px;border-radius:18px;margin:8px 0;background:#ffffff1f;width:fit-content;max-width:90%}.me{margin-left:auto;background:#7c3aed}small{opacity:.7;display:block}form.row{display:flex;gap:8px}
+</style></head><body><main>
+<h1>RozgarAI ✨</h1><p>your career era starts now 🚀</p><nav></nav><p id="note" class="card" hidden></p>
+<section id="chat"><div class="card"><small id="status">checking keys…</small><div id="chips"></div><div id="log"></div><form class="row" id="ask"><input id="q" placeholder="ask anything… e.g. naukri dhoondo" required><button>send 💬</button></form></div>
+<input id="key" type="password" hidden><small>smart mode sends your chat and CV to Groq; searches go to Tavily</small></section>
+<section id="profile"><form class="card" id="pf"><input name="name" placeholder="name"><input name="city" placeholder="city"><input name="education" placeholder="education"><input name="target_role" placeholder="dream role"><textarea name="skills" placeholder="skills, comma separated"></textarea><button>save 💾</button></form><div class="card">📄 drop your CV (PDF/TXT)<input type="file" id="file" accept=".pdf,.txt"><div id="cvout"></div></div></section>
+<section id="jobs"><small>sample or employer-entered listings, not verified live openings</small><div id="list"></div></section>
+<section id="roadmap"><div class="card"><input id="role" value="Software Developer"><button id="go">show my glow-up 📈</button></div><div id="plan"></div></section>
+<section id="interview"><div class="card"><input id="irole" value="Software Developer"><button id="start">quiz me 🎤</button></div><div id="qs"></div></section>
+<section id="employer"><form class="card" id="jf"><input name="title" placeholder="job title" required><input name="company" placeholder="company" required><input name="city" placeholder="city"><input name="skills" placeholder="required skills, comma separated" required><textarea name="description" placeholder="description"></textarea><button>post job 📣</button></form></section>
+</main><script>
+const $=s=>document.querySelector(s),history_=[];
+function el(tag,text,cls,parent){const e=document.createElement(tag);e.textContent=text;e.className=cls||'';parent&&parent.append(e);return e}
+function note(t){$('#note').textContent=t;$('#note').hidden=!t}
+async function api(path,body,headers={}){try{const r=await fetch('/api/'+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.detail||'Request failed');note('');return d}catch(e){note('⚠️ '+e.message);throw e}}
+['chat 💬','profile 🙋','jobs 💼','roadmap 📈','interview 🎤','employer 🏢'].forEach((label,i)=>{const b=el('button',label,i?'':'on',$('nav')),id=label.split(' ')[0];b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#'+id).classList.add('on')};if(!i)$('#chat').classList.add('on')});
+function show(s){for(const f of $('#pf').elements)if(f.name)f.value=f.name=='skills'?(s.profile.skills||[]).join(', '):s.profile[f.name]||'';$('#list').replaceChildren();s.jobs.forEach(j=>{const c=el('div','','card',$('#list'));el('h3',`${j.title} · ${j.score}% match 🔥`,'',c);el('p',`${j.company} · ${j.city}. ${j.description}`,'',c);el('small','missing: '+(j.missing_skills.join(', ')||'nothing!'),'',c);const b=el('button','save ⭐','',c);b.onclick=async()=>{await api('save/'+j.id,{});b.textContent='saved ✅'}})}
+const refresh=async()=>show(await api('state'));
+function bubble(t,cls){const m=el('div',t,'msg '+cls,$('#log'));$('#log').scrollTop=1e9;return m}
+bubble('hey bestie 👋 ask me about jobs, skills, your CV or interviews.','');
+$('#ask').onsubmit=async e=>{e.preventDefault();const q=$('#q').value,btn=$('#ask button');$('#q').value='';btn.disabled=true;bubble(q,'me');history_.push({role:'user',content:q});const m=bubble('cooking… 🍳','');try{const d=await api('chat',{history:history_.slice(-10)},{'X-API-Key':$('#key').value.trim()});m.replaceChildren(...d.answer.split(/(https?:\/\/[^\s)\]<>"*]+)/).map((p,i)=>{if(!(i%2))return p;const a=el('a',p);a.href=p;a.target='_blank';a.rel='noopener';a.style.color='#3df5ff';return a}));el('small',d.mode+(d.tools.length?' · '+d.tools.join(', '):''),'',m);history_.push({role:'assistant',content:d.answer});if(d.warning)note('Smart AI failed: '+d.warning);else if(d.tools.length)refresh()}catch(err){m.textContent='that didn’t work, try again';history_.pop()}btn.disabled=false};
+$('#pf').onsubmit=async e=>{e.preventDefault();show(await api('profile',Object.fromEntries(new FormData(e.target))));note('saved ✅')};
+$('#jf').onsubmit=async e=>{e.preventDefault();show(await api('jobs',Object.fromEntries(new FormData(e.target))));e.target.reset();note('job posted ✅')};
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{const d=await api('cv',{name:f.name,data:r.result.split(',')[1]});$('#cvout').replaceChildren();el('p','found: '+(d.skills.join(', ')||'no listed skills'),'',$('#cvout'));d.tips.forEach(t=>el('p','💡 '+t,'',$('#cvout')));refresh()};r.readAsDataURL(f)};
+$('#go').onclick=async()=>{const d=await api('roadmap?role='+encodeURIComponent($('#role').value));$('#plan').replaceChildren();if(!d.roadmap.length)el('p','no gaps, you ate 💅','card',$('#plan'));d.roadmap.forEach(w=>el('div',`${w.period}: ${w.focus}\n${w.tasks}\n📚 ${w.resources.join(' · ')}`,'msg',$('#plan')))};
+$('#start').onclick=async()=>{const d=await api('interview?role='+encodeURIComponent($('#irole').value));$('#qs').replaceChildren();d.forEach(q=>{const c=el('div','','card',$('#qs'));el('b',q,'',c);const a=el('textarea','','',c),b=el('button','rate me','',c),o=el('p','','',c);b.onclick=async()=>o.textContent=(await api('evaluate',{question:q,answer:a.value})).feedback})};
+refresh();
+['find live internships in Multan 🔎','review my CV 📄','write me a cover letter ✍️','free courses for my skill gaps 🎓','mock interview me 🎤'].forEach(t=>{const b=el('button',t,'',$('#chips'));b.onclick=()=>{$('#q').value=t;$('#ask').requestSubmit()}});
+api('status').then(s=>$('#status').textContent=`Groq: ${s.groq} · Tavily: ${s.tavily}`);
+</script></body></html>
