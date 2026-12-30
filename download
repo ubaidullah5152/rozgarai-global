@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.streamlit/secrets.toml
+data/rozgarai_data.json
+.DS_Store
+
+.env
+
+backend/data/*.json
