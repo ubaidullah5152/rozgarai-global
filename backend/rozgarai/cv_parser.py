@@ -5,6 +5,14 @@ def extract_cv_text(data: bytes, filename: str) -> str:
     suffix = filename.lower().rsplit(".",1)[-1]
     if suffix == "txt":
         return data.decode("utf-8", errors="ignore")
+            if suffix == "docx":
+        import zipfile
+        import xml.etree.ElementTree as ET
+        ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        with zipfile.ZipFile(BytesIO(data)) as z:
+            root = ET.fromstring(z.read("word/document.xml"))
+        return "\n".join("".join(t.text or "" for t in p.iter(ns + "t"))
+                         for p in root.iter(ns + "p"))
     if suffix == "pdf":
         try:
             import fitz
