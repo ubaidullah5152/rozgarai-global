@@ -96,12 +96,12 @@ elif page == "My Career Profile":
         st.success("Profile saved.")
 
     st.markdown("### CV analyzer")
-        uploaded = st.file_uploader("Upload your CV (PDF, DOCX or TXT)", type=["pdf","txt","docx"])
+    uploaded = st.file_uploader("Upload your CV (PDF, DOCX or TXT)", type=["pdf","txt","docx"])
     if uploaded and st.button("Analyze CV", type="primary"):
         try:
-                       raw = extract_cv_text(uploaded.getvalue(), uploaded.name)
+            raw = extract_cv_text(uploaded.getvalue(), uploaded.name)
             if not raw.strip():
-                raise ValueError("No text found. A scanned or image CV won't work. Upload a text PDF or TXT.")
+                raise ValueError("No text found. A scanned or image CV won't work.")
             result = analyze_cv_text(raw)
             cv = result
             db["cv_analysis"] = result
