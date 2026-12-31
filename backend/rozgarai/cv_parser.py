@@ -5,7 +5,7 @@ def extract_cv_text(data: bytes, filename: str) -> str:
     suffix = filename.lower().rsplit(".",1)[-1]
     if suffix == "txt":
         return data.decode("utf-8", errors="ignore")
-            if suffix == "docx":
+    if suffix == "docx":
         import zipfile
         import xml.etree.ElementTree as ET
         ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -20,7 +20,7 @@ def extract_cv_text(data: bytes, filename: str) -> str:
             raise RuntimeError("Install PyMuPDF using: pip install -r requirements.txt") from exc
         doc = fitz.open(stream=data, filetype="pdf")
         return "\n".join(page.get_text() for page in doc)
-    raise ValueError("Only PDF and TXT files are supported.")
+    raise ValueError("Only PDF, DOCX and TXT files are supported.")
 
 SKILL_VOCAB = [
     "python","java","javascript","typescript","c++","c#","sql","mysql","postgresql",
