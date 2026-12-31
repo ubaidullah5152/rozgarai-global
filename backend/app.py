@@ -99,8 +99,11 @@ elif page == "My Career Profile":
     uploaded = st.file_uploader("Upload your CV (PDF or TXT)", type=["pdf","txt"])
     if uploaded and st.button("Analyze CV", type="primary"):
         try:
-            raw = extract_cv_text(uploaded.getvalue(), uploaded.name)
+                       raw = extract_cv_text(uploaded.getvalue(), uploaded.name)
+            if not raw.strip():
+                raise ValueError("No text found. A scanned or image CV won't work. Upload a text PDF or TXT.")
             result = analyze_cv_text(raw)
+            cv = result
             db["cv_analysis"] = result
             db["cv_text"] = raw[:30000]
             # Merge CV-extracted skills into profile without deleting manually entered skills.
